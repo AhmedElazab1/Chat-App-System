@@ -1,1 +1,1 @@
-export const usernames = new Map<string, string>();
+export const onlineUsers = new Map<string, string>();

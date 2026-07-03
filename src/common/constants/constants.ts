@@ -5,6 +5,7 @@ export const {
   TYPING,
   STOP_TYPING,
   PRIVATE_MESSAGE,
+  CREATE_ROOM,
 } = {
   JOIN_ROOM: "join-room",
   LEAVE_ROOM: "leave-room",
@@ -12,4 +13,5 @@ export const {
   TYPING: "typing",
   STOP_TYPING: "stop-typing",
   PRIVATE_MESSAGE: "private-message",
+  CREATE_ROOM: "create-room",
 } as const;

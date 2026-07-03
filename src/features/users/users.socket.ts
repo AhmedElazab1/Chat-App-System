@@ -1,15 +1,14 @@
 import { Server, Socket } from "socket.io";
-import { usernames } from "./users.state.js";
+import { onlineUsers } from "./users.state.js";
+import { disconnectUser, getOnlineUsers } from "./users.service.js";
 
-export function userSocket(io: Server, socket: Socket) {
-  io.emit("users-online", Array.from(usernames.keys()));
+export async function userSocket(io: Server, socket: Socket) {
+  const users = await getOnlineUsers();
+  io.emit("users-online", users);
 
   socket.on("disconnect", () => {
-    const username = socket.data.username;
+    disconnectUser(socket.data.userId);
 
-    if (username) {
-      usernames.delete(username);
-    }
-    io.emit("users-online", Array.from(usernames.keys()));
+    io.emit("users-online", getOnlineUsers());
   });
 }
