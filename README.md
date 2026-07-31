@@ -1,6 +1,8 @@
-﻿# 💬 ChatSync — Real-Time Chat Application
+# 💬 ChatSync — Real-Time Chat Application
 
 A full-stack, real-time chat application built with a modern TypeScript stack. ChatSync supports both **public group rooms** and **private one-on-one messaging**, with live presence indicators, typing notifications, message editing, and more.
+
+> **Note:** The backend is fully hand-written. The frontend UI was built with the assistance of AI tooling.
 
 ---
 
