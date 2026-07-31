@@ -58,7 +58,20 @@ export const Sidebar: React.FC<SidebarProps> = ({
       }}
     >
       <div style={{ padding: "20px", borderBottom: "1px solid var(--panel-border)" }}>
-        <h2 style={{ fontSize: "1.4rem", color: "var(--primary-color)" }}>ChatSync</h2>
+        <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+          <div style={{
+            width: "36px", height: "36px", borderRadius: "10px",
+            background: "linear-gradient(135deg, var(--primary-color), var(--secondary-color))",
+            display: "flex", alignItems: "center", justifyContent: "center",
+            fontSize: "18px", flexShrink: 0
+          }}>
+            💬
+          </div>
+          <div>
+            <h2 style={{ fontSize: "1.2rem", color: "var(--text-primary)", margin: 0, fontWeight: 700, letterSpacing: "-0.3px" }}>ChatSync</h2>
+            <span style={{ fontSize: "0.7rem", color: "var(--text-secondary)" }}>Real-Time Messaging</span>
+          </div>
+        </div>
       </div>
 
       <div style={{ flex: 1, overflowY: "auto", padding: "20px" }}>
