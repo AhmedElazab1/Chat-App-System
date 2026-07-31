@@ -19,6 +19,8 @@ function App() {
   const [typingUsers, setTypingUsers] = useState<Record<string, string | null>>(
     {},
   );
+  // { [roomId]: { readBy: userId[], deliveredBy: userId[] } }
+  const [readReceipts, setReadReceipts] = useState<Record<string, { readBy: string[]; deliveredBy: string[] }>>({});
 
   useEffect(() => {
     if (!username) return;
@@ -109,6 +111,32 @@ function App() {
       }
     });
 
+    socket.on("message-read", (data: any) => {
+      const id = data.roomId;
+      if (id && data.userId) {
+        setReadReceipts((prev) => ({
+          ...prev,
+          [id]: {
+            readBy: [...new Set([...(prev[id]?.readBy || []), data.userId])],
+            deliveredBy: [...new Set([...(prev[id]?.deliveredBy || []), data.userId])],
+          },
+        }));
+      }
+    });
+
+    socket.on("message-delivered", (data: any) => {
+      const id = data.roomId;
+      if (id && data.userId) {
+        setReadReceipts((prev) => ({
+          ...prev,
+          [id]: {
+            readBy: prev[id]?.readBy || [],
+            deliveredBy: [...new Set([...(prev[id]?.deliveredBy || []), data.userId])],
+          },
+        }));
+      }
+    });
+
     const handleTyping = (id: string, name: string) => {
       setTypingUsers((prev) => ({ ...prev, [id]: name }));
     };
@@ -139,6 +167,8 @@ function App() {
       socket.off("send-private-message");
       socket.off("message-deleted");
       socket.off("message-updated");
+      socket.off("message-read");
+      socket.off("message-delivered");
       socket.off("typing");
       socket.off("stop-typing");
       socket.off("private-typing");
@@ -349,6 +379,20 @@ function App() {
         typingUser={activeChat ? typingUsers[activeChat.id] || null : null}
         onTyping={handleTyping}
         onStopTyping={handleStopTyping}
+        readReceipt={activeChat ? readReceipts[activeChat.id] : undefined}
+        currentUserId={users.find(u => u.username === username)?.id}
+        isOtherUserOnline={
+          (() => {
+            if (!activeChat) return false;
+            // For private chats, check the other user's online status
+            const privateChat = privateChats.find(c => c.id === activeChat.id);
+            if (privateChat?.otherUser) {
+              return !!users.find(u => u.id === privateChat.otherUser!.id)?.isOnline;
+            }
+            // For group rooms, consider "online" if any other member is online
+            return users.some(u => u.username !== username && u.isOnline);
+          })()
+        }
       />
     </div>
   );

@@ -15,6 +15,7 @@ interface ChatWindowProps {
   isRoom?: boolean;
   messages: Message[];
   currentUsername: string;
+  currentUserId?: string;
   onSendMessage: (content: string) => void;
   onDeleteMessage: (messageId: string) => void;
   onEditMessage?: (messageId: string, content: string) => void;
@@ -22,6 +23,8 @@ interface ChatWindowProps {
   typingUser: string | null;
   onTyping: () => void;
   onStopTyping: () => void;
+  readReceipt?: { readBy: string[]; deliveredBy: string[] };
+  isOtherUserOnline?: boolean;
 }
 
 export const ChatWindow: React.FC<ChatWindowProps> = ({
@@ -30,6 +33,7 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
   isRoom,
   messages,
   currentUsername,
+  currentUserId,
   onSendMessage,
   onDeleteMessage,
   onEditMessage,
@@ -37,6 +41,8 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
   typingUser,
   onTyping,
   onStopTyping,
+  readReceipt,
+  isOtherUserOnline,
 }) => {
   const [inputValue, setInputValue] = useState("");
   const [editingMessageId, setEditingMessageId] = useState<string | null>(null);
@@ -255,21 +261,45 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
                     </div>
                   )}
                 </div>
-                <span
-                  style={{
-                    fontSize: "0.65rem",
-                    color: "var(--text-secondary)",
-                    marginTop: "4px",
-                    marginRight: "4px",
-                  }}
-                >
-                  {msg.createdAt
-                    ? new Date(msg.createdAt).toLocaleTimeString([], {
-                        hour: "2-digit",
-                        minute: "2-digit",
-                      })
-                    : ""}
-                </span>
+                <div style={{ display: "flex", alignItems: "center", gap: "4px", justifyContent: isMe ? "flex-end" : "flex-start" }}>
+                  <span
+                    style={{
+                      fontSize: "0.65rem",
+                      color: "var(--text-secondary)",
+                      marginTop: "4px",
+                    }}
+                  >
+                    {msg.createdAt
+                      ? new Date(msg.createdAt).toLocaleTimeString([], {
+                          hour: "2-digit",
+                          minute: "2-digit",
+                        })
+                      : ""}
+                  </span>
+                  {isMe && currentUserId && (
+                    <span
+                      style={{
+                        fontSize: "0.75rem",
+                        marginTop: "4px",
+                        color: readReceipt?.readBy?.some(id => id !== currentUserId)
+                          ? "#4fc3f7"   // blue = read
+                          : "var(--text-secondary)",  // grey = sent or delivered
+                        opacity: isOtherUserOnline || readReceipt?.readBy?.some(id => id !== currentUserId) ? 1 : 0.45,
+                      }}
+                      title={
+                        readReceipt?.readBy?.some(id => id !== currentUserId)
+                          ? "Read"
+                          : isOtherUserOnline
+                          ? "Delivered"
+                          : "Sent"
+                      }
+                    >
+                      {readReceipt?.readBy?.some(id => id !== currentUserId) || isOtherUserOnline
+                        ? "✓✓"
+                        : "✓"}
+                    </span>
+                  )}
+                </div>
               </div>
             );
           })}
